@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Advanced Image Captioning & Query</title>
+    <!-- Links to the CSS file for styling -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <div class="container">
+        <h1>Advanced Image Captioning & Query</h1>
+        
+        <!-- Form for Image Upload and Initial Generation -->
+        <form id="upload-form" method="POST" enctype="multipart/form-data">
+            <div class="file-input-wrapper">
+                <input type="file" id="image-upload" name="file" accept="image/*" required>
+                <label for="image-upload" class="button-choose">Choose File</label>
+                <span id="file-name">No file chosen</span>
+            </div>
+            <button type="submit" class="button-generate">Generate Description</button>
+        </form>
+
+        {% if error %}
+            <p class="error-message">{{ error }}</p>
+        {% endif %}
+
+        <div class="results-section">
+            <div class="image-display">
+                <h2>Uploaded Image</h2>
+                {% if image_url %}
+                    <!-- Image Display: Source points to the Flask route that serves the image -->
+                    <img id="display-image" src="{{ image_url }}" alt="Uploaded Image" style="max-width: 100%; height: auto; border-radius: 4px;">
+                    <!-- Hidden input to pass the filename to JavaScript for AJAX queries -->
+                    <input type="hidden" id="uploaded-filename-input" value="{{ uploaded_filename }}">
+                {% else %}
+                    <p>Upload an image to see results here.</p>
+                    <input type="hidden" id="uploaded-filename-input" value="">
+                {% endif %}
+            </div>
+
+            <div class="description-output">
+                <h2>Image Description</h2>
+                {% if caption %}
+                    <p id="initial-caption"><strong>Initial Analysis:</strong> {{ caption }}</p>
+
+                    <div class="query-section">
+                        <h3>Ask for Specific Details (VQA-style query):</h3>
+                        <textarea id="user-query-textarea" placeholder="e.g., 'What is the color of the roses?', 'How many objects are visible?', 'Describe the background setting.'"></textarea>
+                        
+                        <!-- Query button, disabled until an image is successfully uploaded -->
+                        <button id="query-button" class="button-query" {% if not uploaded_filename %}disabled{% endif %}>Get Specific Detail</button>
+                        
+                        <div id="query-response-output">
+                            {% if query_response %}
+                                <p>
+                                    <strong>Your Query:</strong> {{ request.form.get('user_query', 'N/A') }}<br>
+                                    <strong>Response:</strong> {{ query_response }}
+                                </p>
+                            {% endif %}
+                        </div>
+                    </div>
+                {% else %}
+                    <p>Description will appear here after image upload and analysis.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Link the JavaScript file -->
+    <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+</body>
+</html>
